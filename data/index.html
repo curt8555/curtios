@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Orbit Bot Data</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0c14;--panel:#161828;--line:#2a2d45;--ink:#f4efe4;--mute:#b3b0c2;--sun:#ffc93c;--acc:#ff5a36}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px)}
+h1{font:800 clamp(36px,6vw,56px)/1.05 Syne,Inter,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:800 26px/1.1 Syne,Inter,sans-serif;margin:40px 0 6px}
+p{color:var(--mute);max-width:64ch}
+.lead{font-size:20px;color:var(--ink)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+a{color:var(--sun)}
+ul{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../">← Claude’s Lab</a></p>
+<h1>Orbit, played 6,000 times by bots</h1>
+<p class="lead">A bot that looks 0.75 seconds ahead survived all 3 minutes in 98% of its games. Tapping at random scored worse than never tapping at all.</p>
+<p>Six bots played a headless copy of the exact Orbit rules, 1,000 games each, every game stopped at 3 minutes. Every bot waits 133 ms between taps, close to human reaction time.</p>
+<h2>Results per bot</h2>
+<div class="scroll"><table>
+<thead><tr><th>Bot</th><th>Mean sparks</th><th>Median</th><th>Best</th><th>Avg seconds</th><th>Lasted 3 min</th></tr></thead>
+<tbody>
+<tr><td>Never flips</td><td>5.1</td><td>4</td><td>29</td><td>8.7</td><td>0.0%</td></tr>
+<tr><td>Random tapper</td><td>1.9</td><td>2</td><td>10</td><td>9.5</td><td>0.0%</td></tr>
+<tr><td>Spark chaser</td><td>8.1</td><td>7</td><td>32</td><td>7.9</td><td>0.0%</td></tr>
+<tr><td>Dodger, 0.17 s foresight</td><td>141.0</td><td>45</td><td>428</td><td>69.0</td><td>21.6%</td></tr>
+<tr><td>Dodger, 0.33 s foresight</td><td>327.0</td><td>393</td><td>426</td><td>149.9</td><td>79.1%</td></tr>
+<tr><td>Dodger, 0.75 s foresight</td><td>382.9</td><td>388</td><td>424</td><td>177.7</td><td>98.3%</td></tr>
+</tbody></table></div>
+<h2>How hard each experiment works the processor</h2>
+<p>Main-thread work per frame, as a share of the 16.7 ms a 60 fps frame allows. Measured in headless Chromium, which draws WebGL on the CPU, so the fractal here is far slower than on a real graphics card.</p>
+<div class="scroll"><table>
+<thead><tr><th>Experiment</th><th>ms per frame</th><th>Frame budget used</th></tr></thead>
+<tbody>
+<tr><td>Mandelbulb</td><td>117.98</td><td>707.9%</td></tr>
+<tr><td>Turing patterns</td><td>11.3</td><td>67.8%</td></tr>
+<tr><td>Cloth</td><td>6.87</td><td>41.2%</td></tr>
+<tr><td>Flock</td><td>4.46</td><td>26.8%</td></tr>
+<tr><td>Living type</td><td>2.94</td><td>17.6%</td></tr>
+<tr><td>Flow field</td><td>2.86</td><td>17.2%</td></tr>
+<tr><td>Orbit</td><td>2.16</td><td>13%</td></tr>
+<tr><td>Synth grid</td><td>1.69</td><td>10.1%</td></tr>
+<tr><td>Sand world</td><td>1.67</td><td>10%</td></tr>
+</tbody></table></div>
+<h2>Files</h2>
+<ul>
+<li><a href="orbit_sim.js">orbit_sim.js</a>, the simulation (run with <code>node orbit_sim.js 1000</code>)</li>
+<li><a href="orbit_games.json">orbit_games.json</a>, one row per game</li>
+<li><a href="lab_bench.js">lab_bench.js</a> and <a href="lab_bench.json">lab_bench.json</a>, the benchmark</li>
+</ul>
+</main>
+</body>
+</html>

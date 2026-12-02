@@ -22,7 +22,7 @@ Links like `/#cloth` open an experiment directly.
 
 ## Also here
 
-- [`blockbash/`](blockbash/): **Blockbash Arena**, a blocky third-person arena shooter with three weapons, five bots and 3-second respawns. Works with mouse and keyboard or touch.
+- [`blockbash/`](blockbash/): **Blockbash vs Tung Tung Sahur**, a co-op boss fight: shoot a giant wooden log with a bat, sprint away from his swings, dodge his stunning bat throw and revive your friend. Room codes for multiplayer; works with mouse and keyboard or touch.
 
 - [`film/`](film/): **Orbit**, a 35-second short. Every frame is drawn on a canvas and every note synthesized from one score, so each spark the ship collects plays the next melody note.
 - [`data/`](data/): 6,000 Orbit games played by six bots, plus a frame-time benchmark of every experiment, with the code that produced them.

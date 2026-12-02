@@ -245,9 +245,9 @@ const SPAWNS=[];for(let i=0;i<12;i++){const a=i/12*TAU,r=i%2?24:13;let x=Math.co
 
 /* ---------- weapons ---------- */
 const WEAPONS=[
- {name:'Blaster',dmg:13,rate:0.1,mag:30,reload:1.3,spread:0.014,pellets:1,auto:true,range:90,color:'#ffd23f',len:0.75},
- {name:'Scatter',dmg:10,rate:0.72,mag:6,reload:1.7,spread:0.075,pellets:9,auto:false,range:32,color:'#ff7a3d',len:0.6},
- {name:'Boomer',dmg:90,rate:1.05,mag:3,reload:2.1,spread:0.004,pellets:0,rocket:true,splash:4.6,auto:false,range:90,color:'#ff4fa3',len:0.95},
+ {name:'Blaster',dmg:8,rate:0.1,mag:30,reload:1.3,spread:0.014,pellets:1,auto:true,range:90,color:'#ffd23f',len:0.75},
+ {name:'Scatter',dmg:7,rate:0.72,mag:6,reload:1.7,spread:0.075,pellets:9,auto:false,range:32,color:'#ff7a3d',len:0.6},
+ {name:'Boomer',dmg:75,rate:1.05,mag:3,reload:2.1,spread:0.004,pellets:0,rocket:true,splash:7,auto:false,range:90,color:'#ff4fa3',len:0.95},
 ];
 
 /* ---------- blocky characters ---------- */
@@ -362,7 +362,7 @@ function fire(e,aimPoint){const w=WEAPONS[e.w];if(!e.alive||time<e.nextShot||tim
  if(w.rocket){const v=base.multiplyScalar(30);rockets.push({p:o.clone(),v,owner:e,life:3});if(MPS.on)send('rk',{p:[r2(o.x),r2(o.y),r2(o.z)],v:[r2(v.x),r2(v.y),r2(v.z)],o:e===player?'me':'b'+e.id})}
  else for(let i=0;i<w.pellets;i++){const d=base.clone().add(new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(w.spread)).normalize();
   const h=cast(o,d,w.range,e);const end=h?h.point:o.clone().addScaledVector(d,w.range);tracer(o,end,w.color);if(MPS.on&&MPS.fxq.length<14)MPS.fxq.push([r2(o.x),r2(o.y),r2(o.z),r2(end.x),r2(end.y),r2(end.z),e.w]);
-  if(h){const v=h.object.userData.ent;if(v){const head=!!h.object.userData.head;const falloff=w.pellets>1?clamp(1.25-h.distance/w.range,0.35,1):1;damage(v,w.dmg*(head?1.8:1)*falloff,e,w.name,head)}else if(Math.random()<0.5)burst(h.point,['#d8d0c0','#8a7a6a'],2,3,0.08,0.4)}}
+  if(h){const v=h.object.userData.ent;if(v){const head=!!h.object.userData.head;const falloff=w.pellets>1?clamp(1.25-h.distance/w.range,0.35,1):1;damage(v,w.dmg*(head?1.5:1)*falloff,e,w.name,head)}else if(Math.random()<0.5)burst(h.point,['#d8d0c0','#8a7a6a'],2,3,0.08,0.4)}}
  if(e.ammo[e.w]===0)reload(e);
  if(e===player)shake=Math.max(shake,w.rocket?0.25:w.pellets>1?0.35:0.08);
  return true}
@@ -371,8 +371,8 @@ function updRockets(dt){for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];
  const step=r.v.clone().multiplyScalar(dt),len=step.length();const h=cast(r.p,step.clone().normalize(),len+0.3,r.owner);r.life-=dt;
  if(h||r.life<=0||r.p.y<0.1){const at=h?h.point:r.p;explode(at,r.owner);scene.remove(r.m);rockets.splice(i,1);continue}
  r.p.add(step);r.m.position.copy(r.p);r.m.lookAt(r.p.clone().add(r.v));if(Math.random()<0.7)burst(r.p,['#ffd23f','#ff9f1c'],1,1,0.12,0.35,false)}}
-function explode(at,owner){const w=WEAPONS[2];boom(at,w.splash);sfx('boom',Math.max(0.35,volAt(at)));if(camera.position.distanceTo(at)<14)shake=Math.max(shake,0.6);
- for(const e of ents){if(!e.alive||(MPS.on&&!owns(e)))continue;const d=e.pos.clone().add(new THREE.Vector3(0,1.1,0)).distanceTo(at);if(d<w.splash){let dmg=w.dmg*(1-d/w.splash*0.75);if(e===owner)dmg*=0.4;e.vy=Math.max(e.vy,5*(1-d/w.splash));damage(e,dmg,owner,w.name,false)}}}
+function explode(at,owner){const w=WEAPONS[2];boom(at,w.splash);sfx('boom',Math.max(0.35,volAt(at)));if(camera.position.distanceTo(at)<18)shake=Math.max(shake,0.6);
+ for(const e of ents){if(!e.alive||(MPS.on&&!owns(e)))continue;const d=e.pos.clone().add(new THREE.Vector3(0,1.1,0)).distanceTo(at);if(d<w.splash){let dmg=w.dmg*(1-d/w.splash*0.7);if(e===owner)dmg*=0.4;e.vy=Math.max(e.vy,5*(1-d/w.splash));damage(e,dmg,owner,w.name,false)}}}
 
 /* ---------- damage, knockouts, streaks ---------- */
 const QUIPS=['Walk it off. Literally, in 3 seconds.','Those were load-bearing bricks.','Reassembling. Please hold.','Tip: crates are for standing on, not hiding behind forever.','The bricks remember everything.','Rebuilding with extra attitude.'];

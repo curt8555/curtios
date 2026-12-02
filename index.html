@@ -98,7 +98,7 @@ input[type=range]:focus-visible{outline:2px solid var(--sun);outline-offset:2px;
 #ask input:focus{outline:2px solid var(--sun);outline-offset:1px}
 .more h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;max-width:22ch}
 .more>.wrap>p{color:var(--mute);margin:10px 0 0;max-width:60ch}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:26px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
 .card svg{width:44px;height:44px}
 a.card{color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
@@ -108,7 +108,7 @@ a.card:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .card h3{font-size:19px;font-weight:700}
 .card p{margin:6px 0 0;color:var(--mute);font-size:15px}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
-@media(max-width:980px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hud{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.hud{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
  .lab{grid-template-columns:minmax(0,1fr)}
  #tabs{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
@@ -119,7 +119,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
  .tab i{grid-row:auto;margin-top:0;width:12px;height:12px}
  #stage{height:min(60svh,560px);min-height:320px}
 }
-@media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.stats{gap:20px}.stat b{font-size:30px}.cards{grid-template-columns:minmax(0,1fr)}.hud{padding:16px}}
+@media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.stats{gap:20px}.stat b{font-size:30px}.hud{padding:16px}}
 </style>
 
 <header class="band top"><div class="wrap head">
@@ -619,6 +619,7 @@ caps.then(({sample})=>{SAMPLE=sample||null;if(!SAMPLE)$('#agentNote').textConten
 
 const cards=[
  ['Orbit, the film','A 35-second animated short. Every frame drawn and every note synthesized from one score, checked to the frame.','film/','M8 10h22v24H8z M30 18l8-5v18l-8-5'],
+ ['Blockbash Arena','A blocky 3D arena shooter: three weapons, five bots, 3-second respawns. Works on phones.','blockbash/','M8 16h28v14H8z M12 30v6 M32 30v6 M14 22h6 M26 21h.01 M30 24h.01'],
  ['Play Orbit','The one-button game the film is based on. Tap to reverse, grab sparks, dodge comets.','#orbit','M10 18h24a6 6 0 0 1 0 12H10a6 6 0 0 1 0-12z M14 21v6 M11 24h6 M29 23h.01 M33 26h.01'],
  ['The bot data','6,000 simulated Orbit games and a benchmark of every experiment, with the code that made them.','data/','M8 34V22 M16 34V14 M24 34V24 M32 34V10 M6 36h32']
 ];

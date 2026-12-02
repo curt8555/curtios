@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Blockbash Arena: an original blocky third-person arena shooter with three weapons, five bots and 3-second respawns. Works on phones.">
+<meta name="description" content="Blockbash Arena: an original blocky third-person arena shooter with three weapons, five bots and 3-second respawns. Play with a friend using a room code. Works on phones.">
 <meta name="theme-color" content="#14121f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
@@ -98,6 +98,16 @@ tr.me td{color:var(--sun);font-weight:700}
 .go.alt{background:#2c2840;color:var(--cream)}
 .go.alt:hover{background:#3a3555}
 #sideways{color:var(--sun)}
+.rin{font:600 16px Rubik,sans-serif;color:var(--cream);background:#2c2840;border:2px solid #000;border-radius:10px;min-height:46px;padding:0 12px;width:100%;max-width:240px}
+.rin:focus{outline:3px solid var(--sun);outline-offset:1px}
+#roomMsg{color:var(--sun)}
+#rotate{position:fixed;inset:0;z-index:50;display:none;place-items:center;text-align:center;background:#14121f;color:var(--cream);padding:24px}
+#rotate svg{width:96px;height:96px;margin:0 auto 18px;display:block}
+#rotate h2{font-family:"Press Start 2P",monospace;font-size:16px;line-height:1.5;color:var(--sun);margin:0}
+#rotate p{margin:10px 0 0;color:#ddd3ec;font-size:15px}
+@media (orientation:portrait){body.touch.playing #rotate{display:grid}}
+@media (prefers-reduced-motion:no-preference){#rotate .ph{animation:tilt 1.8s ease-in-out infinite;transform-origin:48px 48px}}
+@keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 body.touch #slots{display:none}
 body.touch #ammo small.wn{display:block;font-size:10px;color:var(--sun);margin-top:4px}
 #ammo small.wn{display:none}
@@ -123,6 +133,7 @@ body.touch #ammo small.wn{display:block;font-size:10px;color:var(--sun);margin-t
 
 <canvas id="game" aria-label="Blockbash Arena, a 3D arena shooter"></canvas>
 <div id="hurt"></div>
+<div id="rotate" role="alert"><div><svg viewBox="0 0 96 96" aria-hidden="true"><g class="ph"><rect x="30" y="12" width="36" height="72" rx="7" fill="none" stroke="#ffd23f" stroke-width="5"/><rect x="42" y="74" width="12" height="4" rx="2" fill="#ffd23f"/></g></svg><h2>Turn your phone sideways</h2><p>Blockbash plays in landscape. If the screen won’t turn, switch off Rotation Lock in Control Center.</p></div></div>
 <div class="hud" id="hud" hidden>
  <button id="menuBtn" type="button" aria-label="Pause and open the menu"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>Menu</button>
  <div id="top"><div class="chip px" id="timer">4:00</div><div class="chip px" id="lead">Leader —</div></div>
@@ -158,6 +169,14 @@ body.touch #ammo small.wn{display:block;font-size:10px;color:var(--sun);margin-t
   <p class="fine" id="sideways" hidden>Turn your phone sideways for the best view.</p>
   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><button class="go" id="play" type="button">Play solo</button><button class="go" id="playmp" type="button" style="background:var(--sun)" disabled>Play with friends</button></div>
   <p class="fine" id="lobby">Checking who’s here…</p>
+  <div id="roomPanel" hidden>
+   <label class="fine" for="nick" style="display:block;margin-top:14px">Your name</label>
+   <input id="nick" class="rin" maxlength="12" autocomplete="off" placeholder="Player">
+   <div class="btnrow" style="margin-top:10px"><button class="go" id="createRoom" type="button" style="margin-top:0">Create room</button><span class="fine">or</span>
+   <input id="roomCode" class="rin" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Room code" style="width:110px;text-transform:uppercase;letter-spacing:.2em">
+   <button class="go alt" id="joinRoom" type="button" style="margin-top:0">Join</button></div>
+   <p class="fine" id="roomMsg"></p>
+  </div>
   <p class="fine" id="lockHint">Click the arena to lock the mouse; press Esc to pause.</p>
  </div>
 </div>
@@ -226,9 +245,9 @@ const SPAWNS=[];for(let i=0;i<12;i++){const a=i/12*TAU,r=i%2?24:13;let x=Math.co
 
 /* ---------- weapons ---------- */
 const WEAPONS=[
- {name:'Blaster',dmg:13,rate:0.1,mag:30,reload:1.3,spread:0.014,pellets:1,auto:true,range:90,color:'#ffd23f',len:0.75},
- {name:'Scatter',dmg:10,rate:0.72,mag:6,reload:1.7,spread:0.075,pellets:9,auto:false,range:32,color:'#ff7a3d',len:0.6},
- {name:'Boomer',dmg:90,rate:1.05,mag:3,reload:2.1,spread:0.004,pellets:0,rocket:true,splash:4.6,auto:false,range:90,color:'#ff4fa3',len:0.95},
+ {name:'Blaster',dmg:8,rate:0.1,mag:30,reload:1.3,spread:0.014,pellets:1,auto:true,range:90,color:'#ffd23f',len:0.75},
+ {name:'Scatter',dmg:7,rate:0.72,mag:6,reload:1.7,spread:0.075,pellets:9,auto:false,range:32,color:'#ff7a3d',len:0.6},
+ {name:'Boomer',dmg:75,rate:1.05,mag:3,reload:2.1,spread:0.004,pellets:0,rocket:true,splash:7,auto:false,range:90,color:'#ff4fa3',len:0.95},
 ];
 
 /* ---------- blocky characters ---------- */
@@ -343,7 +362,7 @@ function fire(e,aimPoint){const w=WEAPONS[e.w];if(!e.alive||time<e.nextShot||tim
  if(w.rocket){const v=base.multiplyScalar(30);rockets.push({p:o.clone(),v,owner:e,life:3});if(MPS.on)send('rk',{p:[r2(o.x),r2(o.y),r2(o.z)],v:[r2(v.x),r2(v.y),r2(v.z)],o:e===player?'me':'b'+e.id})}
  else for(let i=0;i<w.pellets;i++){const d=base.clone().add(new THREE.Vector3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(w.spread)).normalize();
   const h=cast(o,d,w.range,e);const end=h?h.point:o.clone().addScaledVector(d,w.range);tracer(o,end,w.color);if(MPS.on&&MPS.fxq.length<14)MPS.fxq.push([r2(o.x),r2(o.y),r2(o.z),r2(end.x),r2(end.y),r2(end.z),e.w]);
-  if(h){const v=h.object.userData.ent;if(v){const head=!!h.object.userData.head;const falloff=w.pellets>1?clamp(1.25-h.distance/w.range,0.35,1):1;damage(v,w.dmg*(head?1.8:1)*falloff,e,w.name,head)}else if(Math.random()<0.5)burst(h.point,['#d8d0c0','#8a7a6a'],2,3,0.08,0.4)}}
+  if(h){const v=h.object.userData.ent;if(v){const head=!!h.object.userData.head;const falloff=w.pellets>1?clamp(1.25-h.distance/w.range,0.35,1):1;damage(v,w.dmg*(head?1.5:1)*falloff,e,w.name,head)}else if(Math.random()<0.5)burst(h.point,['#d8d0c0','#8a7a6a'],2,3,0.08,0.4)}}
  if(e.ammo[e.w]===0)reload(e);
  if(e===player)shake=Math.max(shake,w.rocket?0.25:w.pellets>1?0.35:0.08);
  return true}
@@ -352,8 +371,8 @@ function updRockets(dt){for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];
  const step=r.v.clone().multiplyScalar(dt),len=step.length();const h=cast(r.p,step.clone().normalize(),len+0.3,r.owner);r.life-=dt;
  if(h||r.life<=0||r.p.y<0.1){const at=h?h.point:r.p;explode(at,r.owner);scene.remove(r.m);rockets.splice(i,1);continue}
  r.p.add(step);r.m.position.copy(r.p);r.m.lookAt(r.p.clone().add(r.v));if(Math.random()<0.7)burst(r.p,['#ffd23f','#ff9f1c'],1,1,0.12,0.35,false)}}
-function explode(at,owner){const w=WEAPONS[2];boom(at,w.splash);sfx('boom',Math.max(0.35,volAt(at)));if(camera.position.distanceTo(at)<14)shake=Math.max(shake,0.6);
- for(const e of ents){if(!e.alive||(MPS.on&&!owns(e)))continue;const d=e.pos.clone().add(new THREE.Vector3(0,1.1,0)).distanceTo(at);if(d<w.splash){let dmg=w.dmg*(1-d/w.splash*0.75);if(e===owner)dmg*=0.4;e.vy=Math.max(e.vy,5*(1-d/w.splash));damage(e,dmg,owner,w.name,false)}}}
+function explode(at,owner){const w=WEAPONS[2];boom(at,w.splash);sfx('boom',Math.max(0.35,volAt(at)));if(camera.position.distanceTo(at)<18)shake=Math.max(shake,0.6);
+ for(const e of ents){if(!e.alive||(MPS.on&&!owns(e)))continue;const d=e.pos.clone().add(new THREE.Vector3(0,1.1,0)).distanceTo(at);if(d<w.splash){let dmg=w.dmg*(1-d/w.splash*0.7);if(e===owner)dmg*=0.4;e.vy=Math.max(e.vy,5*(1-d/w.splash));damage(e,dmg,owner,w.name,false)}}}
 
 /* ---------- damage, knockouts, streaks ---------- */
 const QUIPS=['Walk it off. Literally, in 3 seconds.','Those were load-bearing bricks.','Reassembling. Please hold.','Tip: crates are for standing on, not hiding behind forever.','The bricks remember everything.','Rebuilding with extra attitude.'];
@@ -473,7 +492,7 @@ function hud(dt){const p=player,w=WEAPONS[p.w];
  const rel=time<p.reloadUntil;$('ammo').innerHTML=(rel?'<small>reloading</small>':`${p.ammo[p.w]} <small>/ ${w.mag}</small>`)+`<small class="wn">${w.name}</small>`;
  $('reloadtip').textContent=!rel&&p.alive&&p.ammo[p.w]===0?'R to reload':'';
  slotEls.forEach((s,i)=>s.classList.toggle('on',i===p.w));
- const left=Math.max(0,matchEnd-time);$('timer').textContent=MPS.on?`${1+MPS.remotes.size} online`:`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`;
+ const left=Math.max(0,matchEnd-time);$('timer').textContent=MPS.on?`${MPS.code?'Room '+MPS.code+' · ':''}${1+MPS.remotes.size} online`:`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`;
  const lead=ents.reduce((a,b)=>b.kills>a.kills?b:a);$('lead').textContent=lead.kills?`${lead===p?'You lead':lead.name} ${lead.kills}/${KO_LIMIT}`:`First to ${KO_LIMIT}`;
  if(hitT.m>0){hitT.m-=dt;$('hitm').style.opacity=String(clamp(hitT.m/0.15,0,1))}else $('hitm').style.opacity='0';
  const hu=$('hurt');hu.style.opacity=String(Math.max(0,(+hu.style.opacity||0)-dt*1.5));
@@ -488,15 +507,15 @@ function endMatch(){if(mode!=='play')return;mode='over';try{document.exitPointer
  $('overTitle').textContent=win?'You win!':`${r[0].name} wins`;
  $('overSub').textContent=win?`${player.kills} knockouts. The toy yard is yours.`:`You finished ${['1st','2nd','3rd','4th','5th','6th'][place-1]} with ${player.kills} knockouts and a best streak of ${player.best}.`;
  $('overBody').innerHTML=rows(r,true);$('over').hidden=false;$('hud').hidden=true;$('touch').hidden=true;$('death').hidden=true;$('board').hidden=true}
-function play(mp){audioOn();paused=false;$('pause').hidden=true;MPS.on=!!mp&&!!MPS.room;mode='play';$('menu').hidden=true;$('over').hidden=true;$('hud').hidden=false;$('touch').hidden=!TOUCH;
+function play(mp){document.body.classList.add('playing');audioOn();paused=false;$('pause').hidden=true;MPS.on=!!mp&&!!MPS.room;mode='play';$('menu').hidden=true;$('over').hidden=true;$('hud').hidden=false;$('touch').hidden=!TOUCH;
  if(MPS.on){hostCheck();time=time||0;matchEnd=Infinity;player.kills=0;player.deaths=0;player.best=0;spawn(player);if(MPS.host)ents.forEach(e=>{if(e.bot){e.kills=0;e.deaths=0;e.best=0;if(!e.alive)spawn(e)}});$('feed').textContent='';call('Multiplayer: first to '+KO_LIMIT)}
  else{dropAllRemotes();MPS.seen.clear();startMatch(true)}
  if(!TOUCH){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}}}
 function pause(){if(mode!=='play'||paused)return;paused=true;mouseDown=false;touchFire=false;for(const k in keys)keys[k]=false;
  $('pauseNote').textContent=MPS.on?'The match keeps going for everyone else, so find cover first.':'The game is frozen.';$('pause').hidden=false;$('touch').hidden=true;try{document.exitPointerLock()}catch(_){}}
 function resume(){if(!paused)return;paused=false;$('pause').hidden=true;$('touch').hidden=!TOUCH;clock.getDelta();if(!TOUCH){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}}}
-function toMenu(){paused=false;['pause','over','death','board','hud','touch'].forEach(id=>$(id).hidden=true);try{document.exitPointerLock()}catch(_){}
- if(MPS.on){MPS.on=false;MPS.host=false;MPS.out=[];if(MPS.room)MPS.room.presence({mode:null,s:null,ev:null,bots:null,k:null,d:null,pr:null}).catch(()=>{});dropAllRemotes();MPS.seen.clear()}
+function toMenu(){document.body.classList.remove('playing');paused=false;['pause','over','death','board','hud','touch'].forEach(id=>$(id).hidden=true);try{document.exitPointerLock()}catch(_){}
+ if(MPS.on){MPS.on=false;MPS.host=false;MPS.out=[];if(MPS.p2p){MPS.p2p.close();MPS.p2p=null;MPS.room=null;MPS.code=null}if(MPS.room)MPS.room.presence({mode:null,s:null,ev:null,bots:null,k:null,d:null,pr:null}).catch(()=>{});dropAllRemotes();MPS.seen.clear()}
  mode='menu';$('menu').hidden=false;startMatch(false)}
 $('menuBtn').addEventListener('click',pause);$('resume').addEventListener('click',resume);$('leave').addEventListener('click',toMenu);$('overMenu').addEventListener('click',toMenu);
 $('play').addEventListener('click',()=>play(false));$('playmp').addEventListener('click',()=>play(true));$('again').addEventListener('click',()=>play(MPS.on));
@@ -516,12 +535,12 @@ const entOf=(c,peer)=>c==='me'?MPS.remotes.get(peer)||null:c===MPS.me?player:typ
 function mpPeers(){return MPS.room?MPS.room.peers().filter(p=>p.kind==='viewer'):[]}
 function hostCheck(){const ids=mpPeers().filter(p=>p.sameTab?MPS.on:p.presence&&p.presence.mode==='mp').map(p=>p.peer).sort();const was=MPS.host;MPS.host=!!MPS.me&&ids[0]===MPS.me;
  if(MPS.host&&!was)ents.forEach(e=>{if(e.bot){e.ai={think:0,target:null,way:null,strafe:1,strafeT:0,react:0,stuck:0};if(!e.alive)e.respawnAt=time+1.5}})}
-function nameFor(p,e){if(!p.by||!MPS.user){return}if(MPS.names.has(p.by)){e.name=MPS.names.get(p.by)||'Friend';return}MPS.names.set(p.by,'');MPS.user.profiles([p.by]).then(ps=>{const n=((ps&&ps[p.by]&&ps[p.by].name)||'Friend').split(' ')[0].slice(0,14);MPS.names.set(p.by,n)}).catch(()=>{})}
+function nameFor(p,e){const nm=p.presence&&typeof p.presence.nm==='string'?p.presence.nm.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,12).trim():'';if(nm&&!p.by){e.name=nm;return}if(!p.by||!MPS.user){return}if(MPS.names.has(p.by)){e.name=MPS.names.get(p.by)||'Friend';return}MPS.names.set(p.by,'');MPS.user.profiles([p.by]).then(ps=>{const n=((ps&&ps[p.by]&&ps[p.by].name)||'Friend').split(' ')[0].slice(0,14);MPS.names.set(p.by,n)}).catch(()=>{})}
 function legs(e,dist,dt){e.walk+=dist*1.6;const sp=dist/Math.max(dt,1e-4),sw=Math.sin(e.walk)*Math.min(1,sp/5)*0.7;e.model.legL.rotation.x=sw;e.model.legR.rotation.x=-sw}
 let lobbyT=0;
 function mpTick(dt){if(!MPS.room)return;
  const peers=mpPeers();const meP=peers.find(p=>p.sameTab);if(meP)MPS.me=meP.peer;
- if(mode==='menu'&&time>lobbyT){lobbyT=time+0.5;const others=peers.filter(p=>!p.sameTab);const inGame=others.filter(p=>p.presence&&p.presence.mode==='mp').length;
+ if(mode==='menu'&&time>lobbyT&&!MPS.p2p){lobbyT=time+0.5;const others=peers.filter(p=>!p.sameTab);const inGame=others.filter(p=>p.presence&&p.presence.mode==='mp').length;
   $('lobby').textContent=others.length?`${others.length} other ${others.length===1?'person has':'people have'} this game open${inGame?`, ${inGame} in the arena`:''}. Hit Play with friends to join them.`:'Nobody else is here yet. Share this page with a friend, then both press Play with friends.'}
  if(!MPS.on)return;hostCheck();
  const seen=new Set();
@@ -539,7 +558,7 @@ function mpTick(dt){if(!MPS.room)return;
  for(const e of MPS.remotes.values()){const before=e.pos.clone();e.pos.lerp(e.tgt,1-Math.exp(-dt*14));legs(e,before.distanceTo(e.pos),dt);const d=((e.yawT-e.yaw+Math.PI*3)%TAU)-Math.PI;e.yaw+=d*Math.min(1,dt*14)}
  if(!MPS.host)for(const b of ents)if(b.bot&&b.tgt){const before=b.pos.clone();b.pos.lerp(b.tgt,1-Math.exp(-dt*14));legs(b,before.distanceTo(b.pos),dt);const d=((b.yawT-b.yaw+Math.PI*3)%TAU)-Math.PI;b.yaw+=d*Math.min(1,dt*14)}
  if(MPS.fxq.length&&time-MPS.lastFx>0.12){MPS.lastFx=time;send('fx',{l:MPS.fxq.splice(0,6)});MPS.fxq.length=0}
- if(time-MPS.lastPres>(MPS.dirty?1/30:1/15)){MPS.lastPres=time;MPS.dirty=false;const p=player;const pres={mode:'mp',s:[r2(p.pos.x),r2(p.pos.y),r2(p.pos.z),r2(p.yaw),r2(p.pitch),p.w,p.alive?1:0,Math.round(p.hp)],k:p.kills,d:p.deaths,pr:time<p.protectUntil?1:0};
+ if(time-MPS.lastPres>(MPS.dirty?1/30:1/15)){MPS.lastPres=time;MPS.dirty=false;const p=player;const pres={nm:MPS.nick||undefined,mode:'mp',s:[r2(p.pos.x),r2(p.pos.y),r2(p.pos.z),r2(p.yaw),r2(p.pitch),p.w,p.alive?1:0,Math.round(p.hp)],k:p.kills,d:p.deaths,pr:time<p.protectUntil?1:0};
   pres.bots=MPS.host?ents.filter(e=>e.bot).map(b=>[r2(b.pos.x),r2(b.pos.y),r2(b.pos.z),r2(b.yaw),r2(b.pitch),b.w,b.alive?1:0,Math.round(b.hp),b.kills,b.deaths]):null;
   pres.ev=MPS.out.slice();while(pres.ev.length&&JSON.stringify(pres).length>3800){const i=pres.ev.findIndex(x=>x[1]==='fx');pres.ev.splice(i>=0?i:0,1)}
   MPS.room.presence(pres).catch(()=>{})}}
@@ -559,7 +578,39 @@ function wireRoom(room){
  MPS.H.rk=(m=>{if(m.sameTab||!MPS.on)return;const d=m.data||{};if(!Array.isArray(d.p)||!Array.isArray(d.v))return;const p=d.p.map(Number),v=d.v.map(Number);if([...p,...v].some(x=>!isFinite(x)))return;
   const owner=d.o==='me'?MPS.remotes.get(m.peer):entOf(d.o,m.peer);rockets.push({p:new THREE.Vector3(...p),v:new THREE.Vector3(...v).clampLength(0,40),owner:owner||null,life:3});sfx('Boomer',volAt(new THREE.Vector3(...p))*0.8)});
 }
-(async()=>{const c=window.claude;if(!c||typeof c.use!=='function'){$('lobby').textContent='Playing with friends is only in the claude.ai version for now. Solo works right here.';$('playmp').hidden=true;return}
+/* ---------- room codes: phone-to-phone play when there is no claude.ai behind the page ---------- */
+const PEERJS='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';const ID_PREFIX='blockbash-arena-v1-';
+function loadPeer(){return window.Peer?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=PEERJS;sc.onload=res;sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc)})}
+function p2pRoom(peer,hub){const others=new Map(),conns=new Set();let mine={};const me={peer:peer.id,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:mine,updatedAt:Date.now()};
+ const put=(id,p)=>{if(typeof id!=='string'||!p||typeof p!=='object')return;others.set(id,{peer:id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:p,updatedAt:Date.now()})};
+ const bcast=(msg,except)=>{for(const c of conns)if(c!==except&&c.open)try{c.send(msg)}catch(_){}};
+ const wire=c=>{conns.add(c);c.on('data',d=>{if(!d||typeof d!=='object')return;if(d.t==='p'){const id=hub?c.peer:d.id;put(id,d.p);if(hub)bcast({t:'p',id:c.peer,p:d.p},c)}else if(d.t==='x'&&!hub){others.delete(d.id)}});
+  c.on('close',()=>{conns.delete(c);if(hub){others.delete(c.peer);bcast({t:'x',id:c.peer})}else{others.clear();room.onLost&&room.onLost()}});c.on('error',()=>{})};
+ const room={peers:()=>[{...me,presence:mine},...others.values()],presence:async patch=>{mine={...mine,...patch};for(const k in mine)if(mine[k]===null)delete mine[k];const msg=hub?{t:'p',id:peer.id,p:mine}:{t:'p',p:mine};bcast(msg)},
+  emit:async()=>{},on:()=>()=>{},wire,close:()=>{try{peer.destroy()}catch(_){}},onLost:null};
+ if(hub)peer.on('connection',c=>c.on('open',()=>wire(c)));return room}
+const roomMsg=t=>{$('roomMsg').textContent=t};
+const nickVal=()=>{const v=$('nick').value.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,12).trim();try{localStorage.setItem('bb-nick',v)}catch(_){}return v||'Player'};
+async function makePeer(id){await loadPeer();return new Promise((res,rej)=>{const p=id?new window.Peer(id):new window.Peer();const t=setTimeout(()=>rej({type:'timeout'}),12000);p.on('open',()=>{clearTimeout(t);res(p)});p.on('error',e=>{clearTimeout(t);rej(e)})})}
+async function createRoom(){roomMsg('Opening a room…');$('createRoom').disabled=true;
+ for(let tries=0;tries<4;tries++){const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[(Math.random()*24)|0]).join('');
+  try{const peer=await makePeer(ID_PREFIX+code);startP2P(peer,true,code);return}catch(e){if(e&&e.type==='unavailable-id')continue;roomMsg(e&&e.type==='timeout'?'Couldn’t reach the room server. Check your connection and try again.':'Couldn’t open a room ('+(e&&e.type||'error')+'). Try again.');break}}
+ $('createRoom').disabled=false}
+async function joinRoom(){const code=$('roomCode').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(code.length!==4){roomMsg('Room codes are 4 letters.');return}
+ roomMsg('Joining room '+code+'…');$('joinRoom').disabled=true;
+ try{const peer=await makePeer(null);const c=peer.connect(ID_PREFIX+code,{reliable:true});
+  const ok=await new Promise(res=>{const t=setTimeout(()=>res(false),12000);c.on('open',()=>{clearTimeout(t);res(true)});peer.on('error',()=>{clearTimeout(t);res(false)})});
+  if(!ok){peer.destroy();roomMsg('Couldn’t find room '+code+'. Check the code, and make sure your friend is still in the game.');$('joinRoom').disabled=false;return}
+  const room=startP2P(peer,false,code);room.wire(c)}catch(e){roomMsg('Couldn’t reach the room server. Check your connection and try again.')}
+ $('joinRoom').disabled=false}
+function startP2P(peer,hub,code){const room=p2pRoom(peer,hub);MPS.p2p=room;MPS.room=room;MPS.code=code;MPS.nick=nickVal();
+ room.onLost=()=>{if(mode==='play'&&MPS.on){toMenu();roomMsg('The room closed. Create a new one or join another code.')}};
+ roomMsg(hub?'Room '+code+' is open. Send your friend the code!':'Joined room '+code+'.');play(true);if(hub)call('Room code: '+code);return room}
+(async()=>{const c=window.claude;if(!c||typeof c.use!=='function'){
+  $('lobby').textContent='Play with a friend anywhere: one of you creates a room, the other types its 4-letter code.';$('playmp').disabled=false;
+  try{$('nick').value=localStorage.getItem('bb-nick')||''}catch(_){}
+  $('playmp').addEventListener('click',e=>{e.stopImmediatePropagation();$('roomPanel').hidden=false;$('playmp').hidden=true;$('nick').focus()},{capture:true});
+  $('createRoom').addEventListener('click',createRoom);$('joinRoom').addEventListener('click',joinRoom);$('roomCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});return}
  const [room,user]=await Promise.all([c.use('room').catch(()=>null),c.use('user').catch(()=>null)]);MPS.user=user;
  if(!room){$('lobby').textContent='Multiplayer isn’t available in this view. Open the game on claude.ai to play with friends.';return}
  MPS.room=room;wireRoom(room);$('playmp').disabled=false;$('lobby').textContent='Connecting to the arena…'})();
